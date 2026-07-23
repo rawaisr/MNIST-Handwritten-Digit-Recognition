@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>AI Handwritten Digit Recognition</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <script defer
+            src="{{ url_for('static', filename='script.js') }}"></script>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- ================= HEADER ================= -->
+
+<header class="hero">
+
+    <div class="hero-text">
+
+        <h1>
+
+            <i class="fa-solid fa-brain"></i>
+
+            AI Handwritten Digit Recognition
+
+        </h1>
+
+        <p>
+
+            Deep Learning based handwritten digit recognition using
+
+            <strong>TensorFlow</strong>,
+
+            <strong>Flask</strong>,
+
+            <strong>Python</strong>
+
+            and the
+
+            <strong>MNIST Dataset</strong>.
+
+        </p>
+
+    </div>
+
+</header>
+
+<!-- ================= MODEL STATUS ================= -->
+
+<section class="status-bar">
+
+    <div class="status">
+
+        <i class="fa-solid fa-circle-check"></i>
+
+        CNN Model Loaded
+
+    </div>
+
+    <div class="status">
+
+        <i class="fa-solid fa-database"></i>
+
+        Dataset :
+
+        <span id="dataset">
+
+            MNIST
+
+        </span>
+
+    </div>
+
+    <div class="status">
+
+        <i class="fa-solid fa-microchip"></i>
+
+        Ready for Prediction
+
+    </div>
+
+</section>
+
+<!-- ================= METRIC CARDS ================= -->
+
+<section class="cards">
+
+    <div class="card">
+
+        <div class="icon green">
+
+            <i class="fa-solid fa-bullseye"></i>
+
+        </div>
+
+        <h4>
+
+            Accuracy
+
+        </h4>
+
+        <h2 id="accuracy">
+
+            --
+
+        </h2>
+
+    </div>
+
+    <div class="card">
+
+        <div class="icon orange">
+
+            <i class="fa-solid fa-chart-line"></i>
+
+        </div>
+
+        <h4>
+
+            Loss
+
+        </h4>
+
+        <h2 id="loss">
+
+            --
+
+        </h2>
+
+    </div>
+
+    <div class="card">
+
+        <div class="icon blue">
+
+            <i class="fa-solid fa-image"></i>
+
+        </div>
+
+        <h4>
+
+            Dataset
+
+        </h4>
+
+        <h2>
+
+            70,000 Images
+
+        </h2>
+
+    </div>
+
+    <div class="card">
+
+        <div class="icon purple">
+
+            <i class="fa-solid fa-network-wired"></i>
+
+        </div>
+
+        <h4>
+
+            Model
+
+        </h4>
+
+        <h2 id="modelName">
+
+            CNN
+
+        </h2>
+
+    </div>
+
+</section>
+
+<!-- ================= GRAPH SECTION ================= -->
+
+<section class="graphs">
+
+    <div class="graph-card">
+
+        <div class="title">
+
+            <i class="fa-solid fa-chart-column"></i>
+
+            Training Accuracy
+
+        </div>
+
+        <img
+            src="{{ url_for('static', filename='accuracy_graph.png') }}"
+            alt="Accuracy Graph">
+
+    </div>
+
+    <div class="graph-card">
+
+        <div class="title">
+
+            <i class="fa-solid fa-chart-area"></i>
+
+            Training Loss
+
+        </div>
+
+        <img
+            src="{{ url_for('static', filename='loss_graph.png') }}"
+            alt="Loss Graph">
+
+    </div>
+
+</section>
+
+<!-- ================= DRAW + RESULT ================= -->
+
+<section class="workspace">
+
+<!-- DRAW AREA -->
+
+<div class="draw-card">
+
+    <h2>
+
+        <i class="fa-solid fa-pencil"></i>
+
+        Draw a Digit
+
+    </h2>
+
+    <p>
+
+        Draw any number from
+
+        <strong>0 to 9</strong>
+
+        using your mouse.
+
+    </p>
+
+    <canvas
+
+        id="canvas"
+
+        width="450"
+
+        height="450">
+
+    </canvas>
+
+    <div class="buttons">
+
+        <button id="predictBtn">
+
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+
+            Predict
+
+        </button>
+
+        <button id="clearBtn">
+
+            <i class="fa-solid fa-trash"></i>
+
+            Clear
+
+        </button>
+
+    </div>
+
+    <div class="upload">
+
+        <label>
+
+            <i class="fa-solid fa-upload"></i>
+
+            Upload Image
+
+        </label>
+
+        <input
+
+            type="file"
+
+            id="uploadImage"
+
+            accept="image/*">
+
+    </div>
+
+    <div class="status-area">
+
+        <strong>Status:</strong>
+
+        <span id="status">
+
+            Ready
+
+        </span>
+
+    </div>
+
+</div>
+
+<!-- ================= RESULT CARD ================= -->
+
+<div class="prediction-card">
+
+    <h2>
+
+        <i class="fa-solid fa-robot"></i>
+
+        AI Prediction
+
+    </h2>
+
+    <div
+        class="prediction-number"
+        id="prediction">
+
+        -
+
+    </div>
+
+    <h3>
+
+        Confidence Score
+
+    </h3>
+
+    <div class="progress">
+
+        <div
+            class="progress-bar"
+            id="progressBar">
+
+        </div>
+
+    </div>
+
+    <div
+        class="confidence"
+        id="confidence">
+
+        0%
+
+    </div>
+
+    <!-- NEW -->
+
+    <div class="prediction-details">
+
+        <p>
+
+            <i class="fa-solid fa-stopwatch"></i>
+
+            <strong>Processing Time:</strong>
+
+            <span id="processingTime">
+
+                -
+
+            </span>
+
+        </p>
+
+        <p>
+
+            <i class="fa-solid fa-circle-info"></i>
+
+            <strong>Status:</strong>
+
+            <span id="status">
+
+                Ready
+
+            </span>
+
+        </p>
+
+        <p>
+
+            <i class="fa-solid fa-repeat"></i>
+
+            <strong>Epochs:</strong>
+
+            <span id="epochs">
+
+                --
+
+            </span>
+
+        </p>
+
+    </div>
+
+    <!-- ================= TOP 3 PREDICTIONS ================= -->
+
+    <div class="top3-card">
+
+        <h3>
+
+            <i class="fa-solid fa-ranking-star"></i>
+
+            Top 3 Predictions
+
+        </h3>
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>
+
+                        Digit
+
+                    </th>
+
+                    <th>
+
+                        Probability
+
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="topPredictions">
+
+                <tr>
+
+                    <td>-</td>
+
+                    <td>-</td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</section>
+
+<!-- ================= PROJECT INFORMATION ================= -->
+
+<section class="project-section">
+
+    <div class="section-title">
+
+        <i class="fa-solid fa-circle-info"></i>
+
+        <h2>
+
+            Project Information
+
+        </h2>
+
+    </div>
+
+    <div class="project-grid">
+
+        <div class="info-box">
+
+            <i class="fa-solid fa-database"></i>
+
+            <h4>
+
+                Dataset
+
+            </h4>
+
+            <p id="dataset">
+
+                MNIST
+
+            </p>
+
+        </div>
+
+        <div class="info-box">
+
+            <i class="fa-solid fa-images"></i>
+
+            <h4>
+
+                Total Images
+
+            </h4>
+
+            <p>
+
+                70,000
+
+            </p>
+
+        </div>
+
+        <div class="info-box">
+
+            <i class="fa-solid fa-image"></i>
+
+            <h4>
+
+                Training Images
+
+            </h4>
+
+            <p>
+
+                60,000
+
+            </p>
+
+        </div>
+
+        <div class="info-box">
+
+            <i class="fa-solid fa-vial"></i>
+
+            <h4>
+
+                Testing Images
+
+            </h4>
+
+            <p>
+
+                10,000
+
+            </p>
+
+        </div>
+
+        <div class="info-box">
+
+            <i class="fa-solid fa-expand"></i>
+
+            <h4>
+
+                Image Size
+
+            </h4>
+
+            <p>
+
+                28 × 28 Pixels
+
+            </p>
+
+        </div>
+
+        <div class="info-box">
+
+            <i class="fa-solid fa-layer-group"></i>
+
+            <h4>
+
+                Classes
+
+            </h4>
+
+            <p>
+
+                Digits 0–9
+
+            </p>
+
+        </div>
+
+        <div class="info-box">
+
+            <i class="fa-solid fa-gear"></i>
+
+            <h4>
+
+                Optimizer
+
+            </h4>
+
+            <p>
+
+                Adam
+
+            </p>
+
+        </div>
+
+        <div class="info-box">
+
+            <i class="fa-solid fa-wave-square"></i>
+
+            <h4>
+
+                Loss Function
+
+            </h4>
+
+            <p>
+
+                Sparse Categorical Crossentropy
+
+            </p>
+
+        </div>
+
+        <div class="info-box">
+
+            <i class="fa-solid fa-brain"></i>
+
+            <h4>
+
+                Model
+
+            </h4>
+
+            <p id="modelName">
+
+                CNN
+
+            </p>
+
+        </div>
+
+                <div class="info-box">
+
+            <i class="fa-solid fa-repeat"></i>
+
+            <h4>
+
+                Epochs
+
+            </h4>
+
+            <p id="epochs">
+
+                --
+
+            </p>
+
+        </div>
+
+        <div class="info-box">
+
+            <i class="fa-brands fa-python"></i>
+
+            <h4>
+
+                Programming Language
+
+            </h4>
+
+            <p>
+
+                Python
+
+            </p>
+
+        </div>
+
+        <div class="info-box">
+
+            <i class="fa-solid fa-code"></i>
+
+            <h4>
+
+                Framework
+
+            </h4>
+
+            <p>
+
+                TensorFlow + Flask
+
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ================= CONFUSION MATRIX ================= -->
+
+<section class="graphs">
+
+    <div class="graph-card">
+
+        <div class="title">
+
+            <i class="fa-solid fa-table-cells"></i>
+
+            Confusion Matrix
+
+        </div>
+
+        <img
+
+            src="{{ url_for('static', filename='confusion_matrix.png') }}"
+
+            alt="Confusion Matrix">
+
+    </div>
+
+    <div class="graph-card">
+
+        <div class="title">
+
+            <i class="fa-solid fa-list-check"></i>
+
+            Sample Predictions
+
+        </div>
+
+        <img
+
+            src="{{ url_for('static', filename='sample_predictions.png') }}"
+
+            alt="Sample Predictions">
+
+    </div>
+
+</section>
+
+<!-- ================= HOW IT WORKS ================= -->
+
+<section class="workflow">
+
+    <div class="section-title">
+
+        <i class="fa-solid fa-gears"></i>
+
+        <h2>
+
+            How the AI Works
+
+        </h2>
+
+    </div>
+
+    <div class="steps">
+
+        <div class="step">
+
+            <span>1</span>
+
+            <h4>
+
+                Draw Digit
+
+            </h4>
+
+            <p>
+
+                Draw a handwritten digit from 0–9 on the canvas.
+
+            </p>
+
+        </div>
+
+        <div class="step">
+
+            <span>2</span>
+
+            <h4>
+
+                Image Processing
+
+            </h4>
+
+            <p>
+
+                The image is resized to 28×28 pixels, normalized and prepared for the CNN model.
+
+            </p>
+
+        </div>
+
+        <div class="step">
+
+            <span>3</span>
+
+            <h4>
+
+                CNN Prediction
+
+            </h4>
+
+            <p>
+
+                The trained Convolutional Neural Network predicts the handwritten digit.
+
+            </p>
+
+        </div>
+
+        <div class="step">
+
+            <span>4</span>
+
+            <h4>
+
+                Display Result
+
+            </h4>
+
+            <p>
+
+                The predicted digit, confidence score and top three predictions are shown instantly.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ================= TECHNOLOGIES ================= -->
+
+<section class="tech-section">
+
+    <div class="section-title">
+
+        <i class="fa-solid fa-laptop-code"></i>
+
+        <h2>
+
+            Technologies Used
+
+        </h2>
+
+    </div>
+
+    <div class="tech-badges">
+
+        <span>Python</span>
+
+        <span>TensorFlow</span>
+
+        <span>Keras</span>
+
+        <span>Flask</span>
+
+        <span>HTML5</span>
+
+        <span>CSS3</span>
+
+        <span>JavaScript</span>
+
+        <span>NumPy</span>
+
+        <span>Pillow</span>
+
+        <span>MNIST Dataset</span>
+
+    </div>
+
+</section>
+
+<!-- ================= FOOTER ================= -->
+
+<footer>
+
+    <h3>
+
+        AI Handwritten Digit Recognition
+
+    </h3>
+
+    <p>
+
+        Machine Learning Internship Project
+
+    </p>
+
+    <p>
+
+        Built with ❤️ using Python, TensorFlow, Flask, HTML, CSS & JavaScript
+
+    </p>
+
+</footer>
+
+</div>
+
+</body>
+
+</html>

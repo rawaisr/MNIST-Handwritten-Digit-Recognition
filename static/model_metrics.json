@@ -1,0 +1,13 @@
+{
+    "accuracy": 99.67,
+    "loss": 0.0105,
+    "epochs_completed": 30,
+    "training_images": 54000,
+    "validation_images": 6000,
+    "testing_images": 10000,
+    "training_time_seconds": 2286.99,
+    "optimizer": "Adam",
+    "batch_size": 64,
+    "dataset": "MNIST",
+    "model": "Improved CNN"
+}
